@@ -1,0 +1,45 @@
+{
+  "name": "lattice-mcp",
+  "version": "1.0.0",
+  "description": "Local-first Vectorless Structural Code Intelligence Engine, Deterministic Architecture Guardrails, MCP Server & Interactive Graph Explorer",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "lattice": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build:ts": "tsc",
+    "build:web": "node scripts/build-web.mjs",
+    "build": "npm run build:ts && npm run build:web",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:adversarial": "vitest run tests/adversarial",
+    "bench": "node scripts/benchmark.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "vectorless-rag",
+    "ast",
+    "dependency-graph",
+    "pagerank",
+    "guardrails",
+    "sarif",
+    "sqlite",
+    "fts5"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "typescript": "^5.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "esbuild": "^0.25.5",
+    "vitest": "^3.2.4"
+  }
+}

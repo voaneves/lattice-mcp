@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LatticeMCP — Structural Code Intelligence</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-glyph" aria-hidden="true">◆</span>
+          <div>
+            <h1>LatticeMCP</h1>
+            <p id="repo-root-label" class="muted-small">Loading repository...</p>
+          </div>
+        </div>
+        <nav class="nav-tabs" aria-label="Primary">
+          <button class="tab-btn active" data-view="overview">Overview</button>
+          <button class="tab-btn" data-view="graph">Graph Explorer</button>
+          <button class="tab-btn" data-view="search">Hybrid Search</button>
+          <button class="tab-btn" data-view="impact">Impact &amp; Path</button>
+          <button class="tab-btn" data-view="audit">Guardrails Audit</button>
+          <button class="tab-btn" data-view="bundle">Context Bundle</button>
+        </nav>
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">--</span>
+          <button id="reindex-btn" class="btn-primary">Re-index</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- View 1: Overview -->
+        <section id="view-overview" class="view active">
+          <div class="kpi-grid" id="kpi-grid"></div>
+          <div class="two-col">
+            <div class="card">
+              <h2>Top PageRank Architectural Hubs</h2>
+              <div id="hubs-table" class="table-wrap"></div>
+            </div>
+            <div class="card">
+              <h2>Language Distribution &amp; Complexity Hotspots</h2>
+              <div id="lang-bars" class="lang-bars"></div>
+              <h3 class="subhead">Highest Cyclomatic Complexity</h3>
+              <div id="complex-table" class="table-wrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Interactive Graph -->
+        <section id="view-graph" class="view">
+          <div class="graph-layout">
+            <div class="graph-stage card">
+              <div class="graph-toolbar">
+                <input id="graph-filter" type="search" placeholder="Filter module path..." />
+                <button id="graph-reset-btn" class="btn-secondary">Reset View</button>
+                <button id="graph-clear-heat-btn" class="btn-secondary">Clear Heatmap</button>
+                <span id="graph-meta" class="muted-small"></span>
+              </div>
+              <canvas id="graph-canvas"></canvas>
+              <div class="graph-legend">
+                <span><i class="dot dot-hub"></i> PageRank Hub</span>
+                <span><i class="dot dot-cycle"></i> Cycle Node/Edge</span>
+                <span><i class="dot dot-hop1"></i> Blast Hop 1</span>
+                <span><i class="dot dot-hop2"></i> Blast Hop 2+</span>
+              </div>
+            </div>
+            <aside class="graph-inspector card" id="graph-inspector">
+              <h2>Module Inspector</h2>
+              <p class="muted">Click any node in the graph to inspect symbols, coupling, and simulate blast radius.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- View 3: Hybrid Search -->
+        <section id="view-search" class="view">
+          <div class="card">
+            <form id="search-form" class="toolbar-form">
+              <input id="search-input" type="search" placeholder="Search symbols, functions, classes, or docs (FTS5 + PageRank)..." />
+              <select id="search-kind">
+                <option value="">All kinds</option>
+                <option value="function">function</option>
+                <option value="class">class</option>
+                <option value="method">method</option>
+                <option value="interface">interface</option>
+                <option value="type">type</option>
+                <option value="section">section</option>
+              </select>
+              <label class="check-label"><input id="search-exported" type="checkbox" /> Exported only</label>
+              <button type="submit" class="btn-primary">Search</button>
+            </form>
+            <div class="two-col search-split">
+              <div id="search-results" class="results-list"></div>
+              <div id="search-preview" class="code-preview">
+                <p class="muted">Select a result to inspect its source file.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 4: Impact & Shortest Path -->
+        <section id="view-impact" class="view">
+          <div class="two-col">
+            <div class="card">
+              <h2>Blast Radius Simulator</h2>
+              <form id="impact-form" class="toolbar-form">
+                <input id="impact-target" type="text" placeholder="e.g. src/core/security.ts or resolveSafePath" />
+                <button type="submit" class="btn-primary">Analyze</button>
+              </form>
+              <div id="impact-output" class="panel-body"></div>
+            </div>
+            <div class="card">
+              <h2>Shortest Dependency Path</h2>
+              <form id="path-form" class="toolbar-form stacked">
+                <input id="path-from" type="text" placeholder="From file (e.g. src/cli.ts)" />
+                <input id="path-to" type="text" placeholder="To file (e.g. src/core/types.ts)" />
+                <button type="submit" class="btn-primary">Find Path</button>
+              </form>
+              <div id="path-output" class="panel-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 5: Audit -->
+        <section id="view-audit" class="view">
+          <div class="card">
+            <div class="audit-toolbar">
+              <div class="filter-group">
+                <button class="sev-btn active" data-sev="all">All</button>
+                <button class="sev-btn" data-sev="error">Errors</button>
+                <button class="sev-btn" data-sev="warning">Warnings</button>
+                <button class="sev-btn" data-sev="info">Info</button>
+              </div>
+              <div class="export-group">
+                <button id="refresh-audit-btn" class="btn-secondary">Re-run Audit</button>
+                <a class="btn-secondary" href="/api/audit?format=sarif" download="lattice-audit.sarif.json">Download SARIF 2.1.0</a>
+                <a class="btn-secondary" href="/api/audit?format=markdown" download="lattice-audit.md">Download Markdown</a>
+              </div>
+            </div>
+            <div id="audit-summary-banner" class="audit-banner"></div>
+            <div id="audit-list" class="audit-list"></div>
+          </div>
+        </section>
+
+        <!-- View 6: Context Bundle Studio -->
+        <section id="view-bundle" class="view">
+          <div class="card">
+            <form id="bundle-form" class="toolbar-form">
+              <input id="bundle-query" type="text" placeholder="Describe task or symbol to pack context for..." />
+              <label class="slider-label">
+                Budget: <strong id="bundle-tokens-label">4000</strong> tokens
+                <input id="bundle-tokens" type="range" min="500" max="16000" step="500" value="4000" />
+              </label>
+              <button type="submit" class="btn-primary">Assemble Bundle</button>
+              <button id="bundle-copy-btn" type="button" class="btn-secondary">Copy Markdown</button>
+            </form>
+            <div id="bundle-meter" class="bundle-meter"></div>
+            <pre id="bundle-output" class="bundle-output">Enter a query above to assemble a strict token-budgeted context bundle.</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

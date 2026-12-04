@@ -1,0 +1,78 @@
+{
+  "dbPath": ".lattice/index.sqlite",
+  "include": [
+    "src/**/*.ts",
+    "docs/**/*.md",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "exclude": [
+    "**/node_modules/**",
+    "**/.git/**",
+    "**/.lattice/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/tests/**",
+    "**/scripts/**",
+    "**/package-lock.json"
+  ],
+  "maxFileSizeBytes": 1048576,
+  "chunkMaxLines": 60,
+  "guardrails": {
+    "maxCyclomaticComplexity": 35,
+    "maxFileLines": 500,
+    "maxFanOut": 18,
+    "maxFanIn": 25,
+    "detectCycles": true,
+    "detectDeadExports": true,
+    "detectSecrets": true,
+    "detectDocsDrift": true,
+    "entrypoints": [
+      "src/index.ts",
+      "src/cli.ts",
+      "src/web/app.ts"
+    ]
+  },
+  "layers": [
+    {
+      "name": "core",
+      "patterns": ["src/core/**"],
+      "allowedDependencies": []
+    },
+    {
+      "name": "storage",
+      "patterns": ["src/storage/**"],
+      "allowedDependencies": ["core"]
+    },
+    {
+      "name": "parsers",
+      "patterns": ["src/parsers/**"],
+      "allowedDependencies": ["core"]
+    },
+    {
+      "name": "indexer",
+      "patterns": ["src/indexer/**"],
+      "allowedDependencies": ["core", "storage"]
+    },
+    {
+      "name": "graph",
+      "patterns": ["src/graph/**"],
+      "allowedDependencies": ["core", "storage"]
+    },
+    {
+      "name": "guardrails",
+      "patterns": ["src/guardrails/**"],
+      "allowedDependencies": ["core", "storage", "graph"]
+    },
+    {
+      "name": "mcp",
+      "patterns": ["src/mcp/**"],
+      "allowedDependencies": ["core", "storage", "parsers", "indexer", "graph", "guardrails"]
+    },
+    {
+      "name": "server",
+      "patterns": ["src/server/**"],
+      "allowedDependencies": ["core", "storage", "parsers", "indexer", "graph", "guardrails"]
+    }
+  ]
+}

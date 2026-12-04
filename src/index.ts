@@ -1,0 +1,16 @@
+export * from './core/types.js';
+export { DEFAULT_CONFIG, loadConfig, validateConfig } from './core/config.js';
+export { resolveSafePath } from './core/security.js';
+export { LatticeDatabase } from './storage/database.js';
+export { LatticeRepository } from './storage/repository.js';
+export { indexRepository } from './indexer/indexer.js';
+export { parseDocument, detectLanguage } from './parsers/registry.js';
+export { resolveRepositoryEdges } from './graph/resolver.js';
+export { buildDependencyGraph, findShortestPath, computePageRank } from './graph/graph-engine.js';
+export { analyzeImpact } from './graph/impact.js';
+export { hybridSearch } from './graph/search.js';
+export { buildContextBundle } from './graph/bundle.js';
+export { runAudit, computeHealthScore, computeGrade, hasFailingDiagnostics } from './guardrails/runner.js';
+export { formatAuditReport, formatAuditAsSarif } from './guardrails/formatters.js';
+export { LatticeMcpServer, runMcpStdioServer } from './mcp/server.js';
+export { startHttpServer } from './server/http-server.js';

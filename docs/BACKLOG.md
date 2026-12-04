@@ -1,0 +1,221 @@
+# LatticeMCP — Backlog Completo (200 Ações: A001–A200)
+
+Projeto: **LatticeMCP** — Motor Local-First de Inteligência Estrutural de Repositórios, Guardrails Determinísticos, Servidor MCP e Dashboard Interativo de Grafo.
+
+---
+
+## Fase 1 (A001–A025): Limpeza, Fundação, Configuração & Segurança Core
+- [x] **A001**: Remover repositório local `c:\dev\voaneves\snake-on-pygame` e verificar exclusão.
+- [x] **A002**: Criar diretório raiz `c:\dev\voaneves\lattice-mcp`.
+- [x] **A003**: Definir `package.json` (ESM, `bin` `lattice`, scripts `build`, `typecheck`, `test`, `bench`, zero dependências C++).
+- [x] **A004**: Configurar `tsconfig.json` com `strict`, `NodeNext`, `noUncheckedIndexedAccess` e saída em `dist/`.
+- [x] **A005**: Configurar `vitest.config.ts` para testes unitários, integração e adversariais.
+- [x] **A006**: Criar `.gitignore` ignorando `node_modules/`, `dist/`, `.lattice/`, `coverage/`.
+- [x] **A007**: Instalar dependências (`typescript`, `vitest`, `esbuild`, `@types/node`) e validar resolução.
+- [x] **A008**: Documentar backlog completo de 200 ações (`A001`–`A200`) em `docs/BACKLOG.md`.
+- [x] **A009**: Documentar seleção dos 5 tópicos em alta e arquitetura do LatticeMCP em `docs/ARCHITECTURE.md`.
+- [x] **A010**: Definir tipos de domínio (`Language`, `SymbolKind`, `EdgeKind`, `FileRecord`, `SymbolRecord`, `EdgeRecord`, `ChunkRecord`) em `src/core/types.ts`.
+- [x] **A011**: Definir tipos de diagnóstico, auditoria, impacto, busca e bundle (`Diagnostic`, `AuditReport`, `ImpactReport`, `ContextBundle`) em `src/core/types.ts`.
+- [x] **A012**: Definir interface e defaults de configuração (`LatticeConfig`, `DEFAULT_CONFIG`) em `src/core/config.ts`.
+- [x] **A013**: Implementar `loadConfig(rootDir)` e `validateConfig(raw)` com validação estrita de limites e regras em `src/core/config.ts`.
+- [x] **A014**: Implementar `toPosixPath`, `normalizeCaseForPlatform` e `resolveSafePath(rootDir, targetPath)` com path-jail realpath (Windows case-insensitive + UNC/drive/null-byte guard) em `src/core/security.ts`.
+- [x] **A015**: Implementar `isBinaryBuffer`, `checkFileSize`, `escapeHtml` e `compileSafeGlob` (sem ReDoS) em `src/core/security.ts`.
+- [x] **A016**: Implementar motor de ignore (`.gitignore`, `.latticeignore`, padrões default e `config.exclude`) em `src/core/ignore.ts`.
+- [x] **A017**: Implementar logger estruturado exclusivo para `stderr` (nunca escreve em `stdout`) em `src/core/logger.ts`.
+- [x] **A018**: Implementar estimador determinístico de tokens (`estimateTokens`) em `src/core/tokens.ts`.
+- [x] **A019**: Criar suíte unitária `tests/unit/core.test.ts` para configuração, paths e tokens.
+- [x] **A020**: Adicionar testes unitários de ignore engine e detecção binária em `tests/unit/core.test.ts`.
+- [x] **A021**: Validar `tsc --noEmit` na Fase 1.
+- [x] **A022**: Criar suíte adversarial `tests/adversarial/phase1-security.test.ts` (path traversal, UNC, drives alternativos, null bytes, symlink/junction escape).
+- [x] **A023**: Adicionar testes adversariais de config malformado, prototype pollution e glob ReDoS em `tests/adversarial/phase1-security.test.ts`.
+- [x] **A024**: Executar revisão de código da Fase 1 + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A025**: Marcar A001–A025 como `[x]` e registrar relatório adversarial da Fase 1 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 2 (A026–A050): Motor SQLite (`node:sqlite`), FTS5 & Base do Indexador Incremental
+- [x] **A026**: Implementar wrapper `LatticeDatabase` usando `node:sqlite` (`DatabaseSync`) em `src/storage/database.ts`.
+- [x] **A027**: Configurar PRAGMAs SQLite (`journal_mode = WAL`, `foreign_keys = ON`, `busy_timeout = 5000`, `synchronous = NORMAL`).
+- [x] **A028**: Criar schema relacional v1 (`meta`, `files`, `symbols`, `edges`, `chunks`, `audits`) com foreign keys em cascata.
+- [x] **A029**: Criar tabelas virtuais FTS5 `fts_symbols` e `fts_chunks` para busca BM25 offline.
+- [x] **A030**: Criar índices B-Tree otimizados em `symbols(file_id)`, `symbols(name)`, `edges(source_file)`, `edges(target_file)`.
+- [x] **A031**: Implementar `checkIntegrity()`, `reset()` e `close()` seguros em `src/storage/database.ts`.
+- [x] **A032**: Implementar `buildSafeFtsQuery(rawQuery)` sanitizando operadores FTS5 e evitando injection/crash em `src/storage/fts.ts`.
+- [x] **A033**: Implementar transações atômicas `upsertFileBundle` (`BEGIN IMMEDIATE` / `COMMIT` / `ROLLBACK`) em `src/storage/repository.ts`.
+- [x] **A034**: Implementar `deleteFileByPath`, `getAllFiles`, `getFileByPath`, `getSymbolsByFile` e `getSymbolById` em `src/storage/repository.ts`.
+- [x] **A035**: Implementar consultas `getAllEdges`, `searchFtsSymbols`, `searchFtsChunks` com score BM25 em `src/storage/repository.ts`.
+- [x] **A036**: Implementar persistência de snapshots de auditoria (`saveAuditSnapshot`, `getLatestAuditSnapshot`, `getStats`) em `src/storage/repository.ts`.
+- [x] **A037**: Implementar caminhador seguro de repositório (respeitando ignore e path-jail) em `src/indexer/indexer.ts`.
+- [x] **A038**: Implementar cálculo de hash SHA-256 e diff incremental (`added`, `modified`, `unchanged`, `removed`) em `src/indexer/indexer.ts`.
+- [x] **A039**: Implementar filtro de tamanho máximo (`maxFileSizeBytes`) e detecção de arquivos binários antes de indexar.
+- [x] **A040**: Implementar atualização transacional de arquivos modificados e remoção de arquivos deletados no índice.
+- [x] **A041**: Implementar métricas estruturadas de indexação (`indexed`, `skipped`, `removed`, `errors`, `durationMs`).
+- [x] **A042**: Integrar cache/registry de parsers no pipeline de indexação em `src/indexer/indexer.ts`.
+- [x] **A043**: Implementar modo `force` (reindexação completa) vs incremental em `src/indexer/indexer.ts`.
+- [x] **A044**: Criar suíte unitária `tests/unit/storage.test.ts` testando schema, WAL e CRUD transacional.
+- [x] **A045**: Adicionar testes de ranking BM25 e remoção em cascata em `tests/unit/storage.test.ts`.
+- [x] **A046**: Validar `tsc --noEmit` após implementação da Fase 2.
+- [x] **A047**: Criar suíte adversarial `tests/adversarial/phase2-storage.test.ts` (SQL injection payloads, FTS5 syntax bombs `NOT`/`NEAR/5`/`"""`/`***`/`a-b`).
+- [x] **A048**: Adicionar testes adversariais de rollback transacional, unicode extremo, NUL bytes e benchmark de 2.000 símbolos em `tests/adversarial/phase2-storage.test.ts`.
+- [x] **A049**: Executar revisão de código da Fase 2 + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A050**: Marcar A026–A050 como `[x]` e registrar relatório adversarial da Fase 2 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 3 (A051–A075): Parsers Estruturais Multi-Linguagem (TS/JS, Python, Markdown, JSON)
+- [x] **A051**: Implementar detector de linguagem e registro de parsers em `src/parsers/registry.ts`.
+- [x] **A052**: Implementar parser AST TypeScript/JavaScript via Compiler API (`ts.createSourceFile`) em `src/parsers/typescript-parser.ts`.
+- [x] **A053**: Extrair funções, arrow functions exportadas, classes, métodos, interfaces, type aliases e enums com linhas exatas.
+- [x] **A054**: Extrair assinaturas limpas, modificadores `export`/`async` e JSDoc comments em `src/parsers/typescript-parser.ts`.
+- [x] **A055**: Implementar cálculo determinístico de complexidade ciclomática por função/método TS/JS.
+- [x] **A056**: Extrair imports ESM, side-effect imports, re-exports (`export ... from`), dynamic `import()` e `require()`.
+- [x] **A057**: Extrair arestas de chamada (`CallExpression` / `NewExpression`) e herança (`extends` / `implements`) em TS/JS.
+- [x] **A058**: Implementar parser estrutural de Python sensível à indentação em `src/parsers/python-parser.ts`.
+- [x] **A059**: Extrair classes, decorators, funções `def`/`async def`, métodos (`Class.method`), docstrings e complexidade ciclomática em Python.
+- [x] **A060**: Extrair `import x` e `from ... import y` (preservando nível de pontos relativos) e chamadas em Python.
+- [x] **A061**: Implementar parser estrutural de Markdown (`H1`–`H6`, blocos de código, links relativos `doc_link`) em `src/parsers/markdown-parser.ts`.
+- [x] **A062**: Extrair menções de símbolos em backticks no Markdown como arestas semânticas de documentação.
+- [x] **A063**: Implementar parser de manifestos JSON (`package.json`, `tsconfig.json` com `paths`/`baseUrl`, JSON genérico) em `src/parsers/manifest-parser.ts`.
+- [x] **A064**: Implementar chunker semântico limitado por linhas (~60 linhas) preservando cabeçalho de contexto em `src/parsers/chunker.ts`.
+- [x] **A065**: Garantir tolerância a erros de sintaxe (recuperação parcial sem throw) em todos os parsers.
+- [x] **A066**: Calcular `bodyHash` SHA-256 por símbolo para rastreabilidade estrutural.
+- [x] **A067**: Integrar extração de chunks e símbolos ao pipeline de `src/indexer/indexer.ts`.
+- [x] **A068**: Garantir contagem precisa de `lineCount` (CRLF e LF) em todos os arquivos indexados.
+- [x] **A069**: Criar repositório de fixtures multi-linguagem `tests/fixtures/sample-repo/` (TS, JS, Python, Markdown, manifests).
+- [x] **A070**: Criar `tests/unit/parsers.test.ts` validando AST TS/JS, Python, Markdown e manifests.
+- [x] **A071**: Criar `tests/unit/indexer.test.ts` validando indexação completa, incremental (skip 100%) e remoção.
+- [x] **A072**: Criar suíte adversarial `tests/adversarial/phase3-parsers.test.ts` (sintaxe quebrada, aninhamento 200x, JS minificado 50KB em 1 linha).
+- [x] **A073**: Adicionar testes adversariais de Python tabs/spaces mistos, triple-quotes não fechadas, BOM UTF-8, binário disfarçado de `.ts` e JSON inválido.
+- [x] **A074**: Executar revisão de código da Fase 3 + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A075**: Marcar A051–A075 como `[x]` e registrar relatório adversarial da Fase 3 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 4 (A076–A100): Grafo de Dependências, PageRank, Tarjan SCC, Análise de Impacto & Context Bundler
+- [x] **A076**: Implementar resolvedor de imports TS/JS relativo com fallback de extensões (`.ts`, `.tsx`, `.js`, `.jsx`, `.json`) em `src/graph/resolver.ts`.
+- [x] **A077**: Suportar remapeamento NodeNext ESM (`.js` -> `.ts`/`.tsx`, `.mjs` -> `.mts`) e barrel files (`index.ts`) em `src/graph/resolver.ts`.
+- [x] **A078**: Suportar resolução de `tsconfig.json` (`baseUrl` e `paths` wildcards) em `src/graph/resolver.ts`.
+- [x] **A079**: Suportar resolução relativa de pacotes Python (`.` / `..` / `__init__.py`) e classificação `external`.
+- [x] **A080**: Implementar construtor do grafo direcionado de arquivos e símbolos em `src/graph/graph-engine.ts`.
+- [x] **A081**: Implementar algoritmo de **Tarjan SCC iterativo** (pilha explícita, imune a stack overflow) para ciclos de dependência.
+- [x] **A082**: Implementar **PageRank amortecido** (`d = 0.85`, 25 iterações, redistribuição de nós dangling, normalização `0..1`).
+- [x] **A083**: Implementar **BFS Shortest Path** (`findShortestPath`) entre dois arquivos/nós com lista de arestas.
+- [x] **A084**: Calcular métricas de acoplamento (`fanIn`, `fanOut`, `layer`, `isHub`) por arquivo e nó.
+- [x] **A085**: Implementar analisador de impacto transitivo (`analyzeImpact`) com BFS reverso e hops de distância em `src/graph/impact.ts`.
+- [x] **A086**: Calcular `riskScore` (`0–100`), `riskLevel`, `affectedTests` e `affectedEntrypoints` em `src/graph/impact.ts`.
+- [x] **A087**: Implementar busca híbrida (`hybridSearch`: FTS5 BM25 + match exato + prefix/camelCase + PageRank + export boost) em `src/graph/search.ts`.
+- [x] **A088**: Implementar detalhamento transparente do score (`scoreBreakdown`) e fallback para chunks em `src/graph/search.ts`.
+- [x] **A089**: Implementar montador de `context_bundle` com orçamento rígido de tokens (`maxTokens`) em `src/graph/bundle.ts`.
+- [x] **A090**: Expandir 1-hop de dependências/chamadores/documentação e empacotar trechos ordenados por relevância sem ultrapassar o budget.
+- [x] **A091**: Formatar `context_bundle` em Markdown estruturado com citações `path:startLine-endLine` e JSON.
+- [x] **A092**: Integrar resolução de arestas pós-indexação e atualização de `target_file` em lote.
+- [x] **A093**: Criar `tests/unit/graph.test.ts` validando NodeNext `.js -> .ts`, `tsconfig` paths e Python imports.
+- [x] **A094**: Testar Tarjan SCC, PageRank e BFS shortest path em `tests/unit/graph.test.ts`.
+- [x] **A095**: Testar blast-radius (`analyzeImpact`) e ordenação de `hybridSearch` em `tests/unit/graph.test.ts`.
+- [x] **A096**: Testar aderência estrita ao `maxTokens` no `context_bundle` em `tests/unit/graph.test.ts`.
+- [x] **A097**: Criar suíte adversarial `tests/adversarial/phase4-graph.test.ts` (self-loops, ciclo de 200 nós, cadeia linear de 2.500 nós sem stack overflow).
+- [x] **A098**: Testar `maxTokens = 0`, negativo, menor que 1 símbolo, alvos inexistentes e nomes duplicados em `tests/adversarial/phase4-graph.test.ts`.
+- [x] **A099**: Executar revisão de código da Fase 4 + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A100**: Marcar A076–A100 como `[x]` e registrar relatório adversarial da Fase 4 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 5 (A101–A125): Guardrails Determinísticos de Arquitetura, Complexidade, Dead-Code & Segurança
+- [x] **A101**: Implementar regra de ciclos de dependência (`cycles-rule.ts`) consumindo Tarjan SCC.
+- [x] **A102**: Implementar regra de fronteiras de camadas (`layers-rule.ts`) com match seguro de diretórios/globs.
+- [x] **A103**: Implementar regra de complexidade ciclomática por símbolo (`complexity-rule.ts`).
+- [x] **A104**: Adicionar detecção de arquivos gigantes (`maxFileLines`) e hotspots (`maxFanOut`/`maxFanIn`) em `complexity-rule.ts`.
+- [x] **A105**: Implementar regra de exports mortos / órfãos (`dead-exports-rule.ts`) respeitando entrypoints configurados e `package.json`.
+- [x] **A106**: Isentar testes e símbolos anotados com `lattice-ignore` na regra de exports mortos.
+- [x] **A107**: Implementar scanner determinístico de segredos conhecidos (`AKIA...`, `ghp_`, `gho_`, `github_pat_`, PEM keys) em `src/guardrails/rules/secrets-rule.ts`.
+- [x] **A108**: Implementar detecção de alta entropia de Shannon (> 3.8) com filtro de falsos positivos (exemplos/placeholders) em `secrets-rule.ts`.
+- [x] **A109**: Adicionar detecção de sinks perigosos (`eval(`, `new Function(`) e suporte a `lattice-ignore-next-line` em `secrets-rule.ts`.
+- [x] **A110**: Implementar regra de drift de documentação (`docs-drift-rule.ts`) validando links relativos em Markdown dentro do path-jail.
+- [x] **A111**: Implementar orquestrador de guardrails (`runner.ts`) executando todas as regras habilitadas.
+- [x] **A112**: Implementar cálculo determinístico do Health Score (`0–100`) e conceito (`A+` até `F`) em `runner.ts`.
+- [x] **A113**: Persistir snapshots de auditoria no SQLite ao final de cada execução do `runner.ts`.
+- [x] **A114**: Implementar formatador de terminal legível com agrupamento por severidade em `src/guardrails/formatters.ts`.
+- [x] **A115**: Implementar formatador JSON e Markdown de relatório de auditoria em `src/guardrails/formatters.ts`.
+- [x] **A116**: Implementar formatador **SARIF 2.1.0** completo (`$schema`, `runs`, `driver.rules`, `results`, `physicalLocation`) em `src/guardrails/formatters.ts`.
+- [x] **A117**: Garantir que regexes de guardrails tenham complexidade linear sem backtracking catastrófico.
+- [x] **A118**: Unificar tratamento de severidade (`error`, `warning`, `info`) e filtros `--fail-on`.
+- [x] **A119**: Criar `tests/unit/guardrails.test.ts` cobrindo todas as 6 regras e supressões inline.
+- [x] **A120**: Validar cálculo de Health Score, notas e schema SARIF 2.1.0 em `tests/unit/guardrails.test.ts`.
+- [x] **A121**: Validar `tsc --noEmit` após implementação da Fase 5.
+- [x] **A122**: Criar suíte adversarial `tests/adversarial/phase5-guardrails.test.ts` (payloads ReDoS 50KB < 50ms, links Markdown `../../../etc/passwd`).
+- [x] **A123**: Testar resistência a falsos positivos vs detecção real de tokens sintéticos e validação estrita de SARIF em `phase5-guardrails.test.ts`.
+- [x] **A124**: Executar revisão de código da Fase 5 + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A125**: Marcar A101–A125 como `[x]` e registrar relatório adversarial da Fase 5 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 6 (A126–A150): Servidor MCP (Model Context Protocol JSON-RPC 2.0 sobre stdio)
+- [x] **A126**: Implementar transporte JSON-RPC 2.0 sobre `stdio` (tolerante a `\r\n` e `\n`) em `src/mcp/transport.ts`.
+- [x] **A127**: Adicionar guarda de tamanho máximo de frame (2 MB) e códigos de erro padrão JSON-RPC (`-32700`, `-32600`, `-32601`, `-32602`, `-32603`).
+- [x] **A128**: Garantir isolamento total de `stdout` para frames JSON-RPC (zero logs em `stdout`).
+- [x] **A129**: Implementar validador estrito de JSON Schema em runtime para parâmetros de tools em `src/mcp/validator.ts`.
+- [x] **A130**: Definir schemas e handler da tool `lattice_status` em `src/mcp/tools.ts`.
+- [x] **A131**: Implementar tool `lattice_reindex` (incremental ou `force`) em `src/mcp/tools.ts`.
+- [x] **A132**: Implementar tool `lattice_search` (busca híbrida com filtros) em `src/mcp/tools.ts`.
+- [x] **A133**: Implementar tool `lattice_symbol` (definição, assinatura, corpo com linhas e callers/callees) em `src/mcp/tools.ts`.
+- [x] **A134**: Implementar tool `lattice_impact` (análise de blast radius) em `src/mcp/tools.ts`.
+- [x] **A135**: Implementar tool `lattice_path` (caminho mínimo entre arquivos) em `src/mcp/tools.ts`.
+- [x] **A136**: Implementar tool `lattice_context_bundle` (pacote com orçamento estrito de tokens) em `src/mcp/tools.ts`.
+- [x] **A137**: Implementar tool `lattice_audit` (guardrails + score + formato JSON/Markdown/SARIF) em `src/mcp/tools.ts`.
+- [x] **A138**: Implementar tool `lattice_file_outline` (com path-jail estrito) e `lattice_architecture_map` em `src/mcp/tools.ts`.
+- [x] **A139**: Implementar handshake MCP `initialize`, `notifications/initialized` e `ping` em `src/mcp/server.ts`.
+- [x] **A140**: Implementar handlers `tools/list` e `tools/call` em `src/mcp/server.ts`.
+- [x] **A141**: Implementar `resources/list` e `resources/read` (`lattice://overview`, `lattice://audit/latest`, `lattice://graph/summary`, `lattice://file/{path}`).
+- [x] **A142**: Implementar `prompts/list` e `prompts/get` (`review_impact`, `refactor_cycle`, `onboard_repo`) em `src/mcp/server.ts`.
+- [x] **A143**: Garantir encerramento gracioso em `EOF` / `SIGINT` fechando SQLite sem corromper WAL.
+- [x] **A144**: Criar `tests/unit/mcp.test.ts` testando dispatch em memória de todas as 10 tools, 4 resources e 3 prompts.
+- [x] **A145**: Adicionar teste E2E real via `child_process.spawn` falando JSON-RPC over stdio em `tests/unit/mcp.test.ts`.
+- [x] **A146**: Validar `tsc --noEmit` após implementação da Fase 6.
+- [x] **A147**: Criar suíte adversarial `tests/adversarial/phase6-mcp.test.ts` (JSON malformado, frames não-objeto, métodos desconhecidos, params inválidos).
+- [x] **A148**: Testar path traversal em `lattice_file_outline` e `resources/read`, frame > 2MB, burst de 50 requests e pureza absoluta de `stdout`.
+- [x] **A149**: Executar revisão de código da Fase 6 + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A150**: Marcar A126–A150 como `[x]` e registrar relatório adversarial da Fase 6 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 7 (A151–A175): CLI (`lattice`), Servidor HTTP Local & Dashboard Web Interativo
+- [x] **A151**: Implementar parser de argumentos CLI e comandos (`init`, `index`, `search`, `impact`, `path`, `bundle`, `audit`, `serve`, `mcp`, `doctor`) em `src/cli.ts`.
+- [x] **A152**: Implementar flags `--help`, `--version`, `--root`, `--json`, `--format`, `--fail-on`, `--tokens`, `--port`, `--host` e exit codes `0/1/2`.
+- [x] **A153**: Implementar comando `doctor` validando Node, `node:sqlite` + FTS5, config e integridade do banco.
+- [x] **A154**: Implementar endpoints REST (`/api/overview`, `/api/graph`, `/api/search`, `/api/symbol`, `/api/impact`, `/api/path`, `/api/audit`, `/api/bundle`, `/api/reindex`, `/api/file`) em `src/server/api-routes.ts`.
+- [x] **A155**: Implementar servidor HTTP local `127.0.0.1` via `node:http` em `src/server/http-server.ts`.
+- [x] **A156**: Configurar headers de segurança (`CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), CORS restrito a localhost e limite de 1 MB em POST.
+- [x] **A157**: Implementar servidor de assets estáticos confinado ao diretório `dist/web/` com MIME types seguros.
+- [x] **A158**: Consolidar exports públicos da biblioteca em `src/index.ts`.
+- [x] **A159**: Criar script de build do frontend `scripts/build-web.mjs` usando `esbuild`.
+- [x] **A160**: Garantir que `npm run build` compile `src/` via `tsc` e `src/web/` via `esbuild` produzindo `dist/web/`.
+- [x] **A161**: Implementar shell HTML do dashboard sem CDNs externos em `src/web/index.html`.
+- [x] **A162**: Implementar design system dark glassmorphic responsivo em `src/web/styles.css`.
+- [x] **A163**: Implementar engine Canvas 2D force-directed graph (zoom, pan, drag, hover, ciclos em vermelho, blast-radius heatmap) em `src/web/graph-canvas.ts`.
+- [x] **A164**: Implementar camada de cliente API e renderização DOM segura (sem `innerHTML` para dados não confiáveis) em `src/web/app.ts`.
+- [x] **A165**: Implementar view Overview & Health HUD (anel radial SVG, KPIs, linguagens, top hubs PageRank, botão Re-index).
+- [x] **A166**: Implementar view Interactive Graph Explorer com inspetor lateral de símbolos e botão "Simular Blast Radius".
+- [x] **A167**: Implementar views Hybrid Search Explorer e Impact & Shortest Path Simulator.
+- [x] **A168**: Implementar view Guardrails Audit Panel com filtros por severidade e download SARIF/Markdown.
+- [x] **A169**: Implementar view Context Bundle Studio com slider de tokens e cópia em Markdown/JSON.
+- [x] **A170**: Criar `tests/unit/cli-http.test.ts` testando todos os subcomandos da CLI.
+- [x] **A171**: Adicionar testes de integração do servidor HTTP e todos os endpoints `/api/*` + assets estáticos em `tests/unit/cli-http.test.ts`.
+- [x] **A172**: Criar suíte adversarial `tests/adversarial/phase7-cli-http.test.ts` (traversal `/%2e%2e/`, `/api/file?path=../../`, payloads XSS em nomes/símbolos).
+- [x] **A173**: Testar POST > 1MB (`413`), JSON inválido (`400`), método inválido (`405`), CORS malicioso e erros de CLI (`exit 2`) em `phase7-cli-http.test.ts`.
+- [x] **A174**: Executar revisão de código da Fase 7 + `npm run build` + suíte completa de testes e corrigir eventuais falhas.
+- [x] **A175**: Marcar A151–A175 como `[x]` e registrar relatório adversarial da Fase 7 em `docs/ADVERSARIAL_REPORT.md`.
+
+## Fase 8 (A176–A200): Dogfooding, Benchmarks, E2E Stress, Documentação & Auditoria Final
+- [x] **A176**: Criar `lattice.config.json` no próprio `lattice-mcp` definindo camadas arquiteturais estritas.
+- [x] **A177**: Executar `lattice index .` sobre o próprio código-fonte do LatticeMCP.
+- [x] **A178**: Executar `lattice audit --fail-on error` sobre o próprio LatticeMCP.
+- [x] **A179**: Corrigir qualquer ciclo, violação de camada, export morto ou hotspot identificado no self-audit.
+- [x] **A180**: Verificar Score >= 90 (Grau A/A+) e 0 erros no self-audit do LatticeMCP.
+- [x] **A181**: Implementar `scripts/benchmark.mjs` gerando repositório sintético multi-linguagem de 500 arquivos / ~5.000 símbolos em temp dir.
+- [x] **A182**: Medir indexação a frio, indexação incremental (0 mudanças + 5 alterados), busca híbrida p95 e blast radius no benchmark.
+- [x] **A183**: Executar `npm run bench` e garantir limpeza automática do diretório temporário.
+- [x] **A184**: Registrar métricas reais obtidas pelo benchmark.
+- [x] **A185**: Criar suíte adversarial final `tests/adversarial/phase8-e2e-stress.test.ts` encadeando CLI -> MCP stdio -> HTTP API.
+- [x] **A186**: Testar concorrência de requests HTTP + leitura/re-indexação verificando `PRAGMA integrity_check === "ok"`.
+- [x] **A187**: Validar exportação SARIF 2.1.0 completa do próprio repositório em `phase8-e2e-stress.test.ts`.
+- [x] **A188**: Garantir ausência de vazamento de processos filhos, handles abertos ou arquivos temporários após testes.
+- [x] **A189**: Escrever `README.md` completo com arquitetura, quickstart, CLI, tools MCP, guardrails, dashboard e benchmarks medidos.
+- [x] **A190**: Escrever `docs/MCP_SETUP.md` com snippets prontos para Antigravity, Claude Code, Cursor e VS Code.
+- [x] **A191**: Revisar `docs/ARCHITECTURE.md` garantindo consistência com todos os arquivos implementados.
+- [x] **A192**: Consolidar `docs/ADVERSARIAL_REPORT.md` com resumo executivo das 8 fases, vetores testados e correções aplicadas.
+- [x] **A193**: Validar `npm run typecheck` sem erros ou warnings.
+- [x] **A194**: Validar `npm run build` gerando `dist/` e `dist/web/` limpos.
+- [x] **A195**: Executar suíte completa `npm test` (unit + adversarial) com 100% de aprovação e 0 testes pulados.
+- [x] **A196**: Executar `node dist/cli.js doctor` confirmando ambiente saudável.
+- [x] **A197**: Confirmar que `c:\dev\voaneves\snake-on-pygame` não existe mais no disco.
+- [x] **A198**: Confirmar que nenhum `git commit` ou `git push` foi executado em respeito às regras de `c:\dev\GEMINI.md`.
+- [x] **A199**: Marcar todas as 200 ações (`A001`–`A200`) como `[x]` em `docs/BACKLOG.md`.
+- [x] **A200**: Apresentar relatório final completo ao usuário com links, métricas e comandos prontos.
