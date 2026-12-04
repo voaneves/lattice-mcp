@@ -46,6 +46,9 @@ export function resolveSafePath(
     throw new Error(`UNC/network path is not allowed: ${trimmed}`);
   }
   if (/^[a-zA-Z]:/.test(trimmed)) {
+    if (process.platform !== 'win32') {
+      throw new Error(`Windows drive path is not allowed on POSIX: ${trimmed}`);
+    }
     // Only allow explicit drive path if it strictly resolves inside rootDir after realpath check;
     // reject relative-drive quirks like D:foo immediately.
     if (!/^[a-zA-Z]:[\\/]/.test(trimmed)) {
@@ -53,15 +56,17 @@ export function resolveSafePath(
     }
   }
 
+  const normalized = toPosixPath(trimmed);
+
   const rootResolved = path.resolve(rootDir);
   if (!fs.existsSync(rootResolved)) {
     throw new Error(`Repository root does not exist: ${rootResolved}`);
   }
   const rootReal = fs.realpathSync(rootResolved);
 
-  const candidate = path.isAbsolute(trimmed)
-    ? path.resolve(trimmed)
-    : path.resolve(rootReal, trimmed);
+  const candidate = path.isAbsolute(normalized)
+    ? path.resolve(normalized)
+    : path.resolve(rootReal, normalized);
 
   if (!isInsideRoot(rootReal, candidate)) {
     throw new Error(`Path escapes repository root: ${targetPath}`);
